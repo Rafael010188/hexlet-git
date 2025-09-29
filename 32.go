@@ -7,6 +7,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
+	"github.com/gofiber/fiber/v2/middleware/requestid"
 	"github.com/sirupsen/logrus"
 )
 
@@ -25,9 +26,12 @@ func main() {
 	})
 
 	// BEGIN (write your solution here) (write your solution here)
+	defer webApp.Shutdown()
+
+	webApp.Use(requestid.New())
 
 	webApp.Use(logger.New(logger.Config{
-		Format: "${ID} ${method} ${path} - ${status}\n",
+		Format: "${locals:requestid} ${method} ${path} - ${status}\n",
 		Output: file,
 	}))
 
@@ -39,8 +43,6 @@ func main() {
 		Expiration: 2 * time.Second,
 	}))
 
-	// END
-
 	webApp.Get("/foo", func(c *fiber.Ctx) error {
 		return c.SendStatus(fiber.StatusOK)
 	})
@@ -50,4 +52,6 @@ func main() {
 	})
 
 	logrus.Fatal(webApp.Listen(":8080"))
+
+	// END
 }
